@@ -1,0 +1,25 @@
+# Personal configuration, credentials, message metadata and QR codes
+config.json
+config.*.json
+!config.example.json
+.env
+.env.*
+logs/
+runtime/
+runtime-*/
+napcat/
+napcat-*/
+cache/
+downloads/
+*.log
+*.pem
+*.key
+id_rsa*
+.ssh/
+# Python and editor state
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.vscode/
+.idea/

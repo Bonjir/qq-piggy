@@ -1,0 +1,11 @@
+{
+  "account": "",
+  "groups": [],
+  "recent_count": 10,
+  "emoji_id": "46",
+  "interval_seconds": 1.2,
+  "login_timeout_seconds": 600,
+  "napcat_runtime": "./runtime",
+  "napcat_node": "./napcat/node.exe",
+  "napcat_entry": "./napcat/index.js"
+}
