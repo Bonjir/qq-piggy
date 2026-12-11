@@ -16,3 +16,5 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: python -m unittest discover -v
+      - name: Verify and unpack bundled NapCat without starting QQ
+        run: python bootstrap.py

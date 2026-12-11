@@ -101,7 +101,8 @@ class Tests(unittest.TestCase):
             p.mkdir(parents=True)
             (p / 'webui.json').write_text('{"port":6099}')
             cfg = dict(self.cfg, napcat_runtime=d)
-            with patch('pig_reactions.socket.create_connection'), self.assertRaisesRegex(RuntimeError, '111'):
+            with patch('pig_reactions.prepare_environment', return_value={'port': 6099}), \
+                    patch('pig_reactions.socket.create_connection'), self.assertRaisesRegex(RuntimeError, '111'):
                 app.ensure_login(cfg, control)
 
     def test_config_paths_are_relative_to_config_file(self):

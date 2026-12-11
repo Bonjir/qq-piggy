@@ -4,3 +4,6 @@
 *.json text eol=lf
 *.cmd text eol=crlf
 *.yml text eol=lf
+vendor/napcat/*.part* binary
+*.txt text eol=lf
+vendor/napcat/LICENSE.*.txt -text -whitespace

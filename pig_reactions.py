@@ -1,6 +1,7 @@
 """One-shot reactions for the latest messages in explicitly configured QQ groups."""
 import argparse
 import napcat_client
+from bootstrap import prepare_environment
 import json
 import math
 import os
@@ -21,7 +22,7 @@ ROOT = Path(__file__).resolve().parent
 def read_config(path):
     path = Path(path).resolve()
     if not path.exists():
-        raise ValueError("请复制 config.example.json 为 config.json，填写账号、群号和 NapCat 路径")
+        raise ValueError("请复制 config.example.json 为 config.json，填写账号和群号；内置 NapCat 路径无需修改")
     c = json.loads(path.read_text(encoding="utf-8-sig"))
     for key in ("account", "emoji_id"):
         c[key] = str(c[key])
@@ -109,7 +110,7 @@ class QRPage:
 
 def ensure_login(c, control=napcat_client):
     runtime = Path(c["napcat_runtime"])
-    settings = json.loads((runtime / "config/webui.json").read_text(encoding="utf-8-sig"))
+    settings = prepare_environment(c)
     try:
         with socket.create_connection(("127.0.0.1", settings["port"]), timeout=1):
             pass
@@ -118,7 +119,8 @@ def ensure_login(c, control=napcat_client):
         entry = Path(c["napcat_entry"])
         if not exe.is_file() or not entry.is_file():
             raise RuntimeError(f"找不到 NapCat：{exe}")
-        env = dict(os.environ, NAPCAT_WORKDIR=str(runtime))
+        env = dict(os.environ, NAPCAT_WORKDIR=str(runtime),
+                   NAPCAT_QQ_DATA_DIR=str(runtime / "qq-data"))
         with (runtime / "boot.stdout.log").open("ab") as out, (runtime / "boot.stderr.log").open("ab") as err:
             subprocess.Popen([str(exe), str(entry)], cwd=str(entry.parent), env=env,
                              stdout=out, stderr=err,

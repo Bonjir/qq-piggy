@@ -7,8 +7,8 @@ config.*.json
 logs/
 runtime/
 runtime-*/
-napcat/
-napcat-*/
+/napcat/
+/napcat-*/
 cache/
 downloads/
 *.log
@@ -23,3 +23,7 @@ __pycache__/
 venv/
 .vscode/
 .idea/
+.napcat-install-*/
+*.db
+*.db-shm
+*.db-wal

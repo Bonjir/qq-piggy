@@ -2,6 +2,8 @@
 
 给指定 QQ 群的最近几条消息，一键贴上猪头回应。支持多个群、扫码登录和预览模式，使用 Python 标准库连接本机 NapCat。
 
+**仓库已内置 NapCat v4.18.42 Windows x64 运行包（包括 Node.js 和相关原生组件）。直接下载本仓库的 ZIP 或 `git clone` 即可，无需再下载其他仓库、安装 Node.js 或使用 Git LFS。首次运行会自动校验并解压本地分卷。**
+
 这是一次性批处理脚本：每次运行处理一批消息，然后退出。不会常驻监听群消息。
 
 ## 功能
@@ -17,17 +19,17 @@
 
 ## 运行条件
 
-- Windows，以及 Python 3.10 或更新版本。无需安装 pip 依赖。
-- 已安装并完成初次启动的本机 NapCat。需要保留它生成的 `config/webui.json`，脚本从中读取 WebUI 端口和令牌。
-- 自动启动部分适配带有 `node.exe`、`index.js` 的 NapCat Node 发行包，通过 `NAPCAT_WORKDIR` 指定运行目录。登录流程曾在 v4.18.42 环境验证；其他发行形式和版本可能需要调整。
+- Windows x64，以及 Python 3.10 或更新版本。无需安装 pip 依赖；本仓库未附带 Python 解释器。
+- 为仓库文件、解压和运行数据预留至少 1 GB 磁盘空间。内置压缩包约 124 MB，解压内容约 362 MB。
+- QQ 登录和消息操作需要联网。NapCat 解压过程只读取仓库内文件，不联网下载。
 - 目标账号已经加入配置的群，并能通过 NapCat 读取群消息历史。
 
-本仓库不附带 QQ、NapCat、登录状态或运行时文件，也不负责安装它们。其他启动形式可先手动运行 NapCat，再连接其本机 WebUI；二维码功能仍要求运行目录中的 `cache/qrcode.png` 可用。
+首次启动会创建独立的 `runtime/`，生成随机 WebUI 令牌并只监听本机。QQ 登录数据放入 `runtime/qq-data/`，不会随仓库分发。无需事先启动 NapCat。
 
 ## 配置与使用
 
 1. 复制 `config.example.json` 为 `config.json`。
-2. 填写 `account`（登录 QQ 号）、`groups`（群号数组）和三个 NapCat 路径。
+2. 填写 `account`（登录 QQ 号）和 `groups`（群号数组）。使用内置版本时，三个 NapCat 路径保持默认即可。
 3. 首次运行建议先预览：
 
    ```powershell
@@ -50,9 +52,9 @@
 | `emoji_id` | 默认 `46`，即 QQ 原生猪头 |
 | `interval_seconds` | 每次提交后的等待秒数，默认 1.2，最低 0.5 |
 | `login_timeout_seconds` | 等待扫码的最长秒数，默认 600 |
-| `napcat_runtime` | NapCat 工作目录，包含 `config/webui.json`、`cache` 等 |
-| `napcat_node` | NapCat 使用的 `node.exe` 路径，自动启动时需要 |
-| `napcat_entry` | NapCat 的 `index.js` 路径，自动启动时需要 |
+| `napcat_runtime` | 默认 `./runtime`，首次运行自动创建 |
+| `napcat_node` | 默认 `./napcat/node.exe`，首次运行自动解压 |
+| `napcat_entry` | 默认 `./napcat/index.js`，首次运行自动解压 |
 
 例如 `groups` 可填为 `["你的群号", "另一个群号"]`，实际使用时请替换为纯数字。不要把个人配置提交到 GitHub。
 
@@ -65,6 +67,14 @@ python pig_reactions.py --config config.local.json --dry-run
 未登录时浏览器会显示二维码，请使用配置的账号扫描并确认。若同账号的电脑版 QQ 与 NapCat 登录冲突，先退出该 QQ（包括托盘进程）再试。当前登录账号与配置不同会停止，不会自动切换账号。
 
 `--dry-run` 不提交表情回应，但仍可能启动 NapCat、要求登录，并建立本机 HTTP API 配置。脚本会复用已启用的本机 HTTP 服务；没有时创建带随机令牌、仅监听 `127.0.0.1` 的服务。
+
+如需只解压并生成本机配置、不启动 QQ：
+
+```powershell
+python bootstrap.py
+```
+
+也可以在三个路径字段中指定自己已有的 NapCat Node 环境。内置安装器不会覆盖已有的非本工具安装目录；若提示目录冲突，请先备份并移走旧目录。
 
 ## 结果与边界
 
@@ -84,7 +94,9 @@ python pig_reactions.py --config config.local.json --dry-run
 
 ## 隐私与开发
 
-个人配置、登录数据、二维码、令牌、运行日志和 NapCat 文件均应只保留在本地。`.gitignore` 已排除默认位置；自定义存放位置时请自行补充。日志仍包含账号、群号和消息编号，提交问题反馈前需脱敏。
+个人配置、登录数据、二维码、令牌、运行日志和解压后的 `napcat/` 均只保留在本地。`.gitignore` 已排除默认位置；自定义存放位置时请自行补充。日志仍包含账号、群号和消息编号，提交问题反馈前需脱敏。
+
+`vendor/napcat/` 中提交的是未经运行的原始发行包分卷，不是个人电脑上运行过的 NapCat 目录。安装器校验每个分卷及完整 ZIP 的 SHA-256，原始包内容未修改。来源、版本、校验值和授权说明见 [第三方组件说明](THIRD_PARTY_NOTICES.md)。NapCat 使用有限再分发授权，禁止商业用途，请保留完整授权文本与来源信息。
 
 HTTP 客户端只连接本机服务，并绕过系统代理。脚本不另存 API 令牌；令牌仍由 NapCat 自己的配置管理。
 
